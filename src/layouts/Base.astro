@@ -290,7 +290,8 @@ const nav = [
     .open { display:none; }
     .burger { display:block; }
     .cart-btn #cartSum { display:none; }
-    .menu { position:fixed; inset:96px 0 auto 0; flex-direction:column; gap:0; background:var(--paper); border-bottom:1px solid var(--ink); padding:8px 20px 24px; font-size:32px; font-weight:700; letter-spacing:-.03em; transform:translateY(-130%); transition:transform .4s cubic-bezier(.7,0,.3,1); z-index:-1; }
+    .menu { position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0; background:var(--paper); border-bottom:1px solid var(--ink); padding:8px 20px 24px; font-size:32px; font-weight:700; letter-spacing:-.03em; opacity:0; visibility:hidden; transform:translateY(-10px); transition:opacity .25s, transform .3s, visibility .3s; }
+    .menu-open .menu { opacity:1; visibility:visible; transform:none; }
     .menu a { padding:10px 0; border-bottom:1px solid var(--rule); }
     .menu a::after { display:none; }
     .menu-open .menu { transform:none; }
