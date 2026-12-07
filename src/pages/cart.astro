@@ -164,7 +164,8 @@ const b = import.meta.env.BASE_URL;
   .checkout { padding:20px 0 110px; }
   .checkout[hidden] { display:none; }
   .layout { display:grid; grid-template-columns:1.6fr 1fr; gap:56px; align-items:start; }
-  fieldset { border:0; margin-bottom:44px; }
+  fieldset { border:0; margin-bottom:44px; min-width:0; }
+  .layout > * { min-width:0; }
   legend { margin-bottom:12px; }
   .items { list-style:none; }
   .items :global(li) { display:grid; grid-template-columns:1fr auto 110px; gap:18px; align-items:center; padding:16px 0; border-top:1px solid var(--rule); }
