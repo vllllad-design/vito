@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+// Столы: номер, мест, центр по X и Y (в % от зала), зона
+const tables = [
+  [1, 2, 9, 14, 'у окна'], [2, 2, 23, 14, 'у окна'], [3, 4, 38, 14, 'у окна'], [4, 4, 54, 14, 'у окна'], [5, 2, 69, 14, 'у окна'],
+  [6, 6, 19, 44, 'в зале'], [7, 4, 40, 44, 'в зале'], [8, 4, 56, 44, 'в зале'],
+  [9, 2, 85, 30, 'у печи'], [10, 2, 85, 52, 'у печи'],
+  [14, 2, 14, 70, 'у бара'], [12, 2, 36, 72, 'в зале'], [11, 6, 62, 74, 'в зале'], [13, 4, 86, 80, 'у печи'],
+];
+---
+<Base title="Бронь столика — Vito" description="Забронируйте конкретный столик в траттории Vito прямо по плану зала.">
+  <section class="head">
+    <div class="wrap">
+      <p class="cap rv">Prenotazione · бронь</p>
+      <h1 class="rv">Ваш <span class="serif">столик</span><span class="red">.</span></h1>
+    </div>
+  </section>
+
+  <section class="booking">
+    <div class="wrap layout">
+      <div class="controls">
+        <div class="step-block">
+          <p class="cap">01 — Когда</p>
+          <div class="days" id="days"></div>
+        </div>
+        <div class="step-block">
+          <p class="cap">02 — Во сколько</p>
+          <div class="times" id="times"></div>
+        </div>
+        <div class="step-block">
+          <p class="cap">03 — Сколько гостей</p>
+          <div class="guests">
+            <button id="gMinus" aria-label="Меньше гостей">−</button>
+            <output id="guests">2</output>
+            <button id="gPlus" aria-label="Больше гостей">+</button>
+            <span class="mono soft">больше 6 — позвоните, сдвинем столы</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-col">
+        <p class="cap">04 — Выберите стол на плане</p>
+        <div class="plan-scroll">
+          <div class="plan" id="plan">
+            <span class="wall-win mono">— окна на Тверскую —</span>
+            <span class="oven mono">дровяная печь</span>
+            <span class="bar mono">бар</span>
+            <span class="door mono">вход</span>
+            {tables.map(([id, s, x, y, zone]) => (
+              <button class={`table s${s}`} style={`left:${x}%;top:${y}%`} data-id={id} data-seats={s} data-zone={zone} aria-label={`Стол ${id}, ${s} места, ${zone}`}>
+                <b>{id}</b><small>{s} м.</small>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="legend mono">
+          <span><i class="lg free"></i>свободен</span>
+          <span><i class="lg busy"></i>занят</span>
+          <span><i class="lg sel"></i>ваш выбор</span>
+          <span><i class="lg small"></i>не подходит по числу гостей</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="confirm-sec">
+    <div class="wrap">
+      <form class="confirm" id="form">
+        <div class="summary">
+          <p class="cap">Ваша бронь</p>
+          <p class="sum-text" id="summary">Выберите стол на плане ↑</p>
+        </div>
+        <label>Имя<input name="name" required autocomplete="given-name" placeholder="Как к вам обращаться" /></label>
+        <label>Телефон<input name="phone" required type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" pattern="[\d\s\+\-\(\)]{10,}" /></label>
+        <label class="wide">Пожелания<input name="note" placeholder="День рождения, детский стул, аллергия…" /></label>
+        <button class="btn" id="submit" type="submit" disabled>Забронировать →</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="ticket-wrap" id="ticketWrap" hidden>
+    <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+      <p class="cap">Бронь подтверждена</p>
+      <h2 id="tTitle">Ждём вас<span class="red">!</span></h2>
+      <dl id="tInfo"></dl>
+      <p class="mono soft small">Это демо: бронь никуда не отправлена. В настоящем проекте здесь была бы отправка администратору.</p>
+      <button class="btn wide" id="tClose">Отлично</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const fmtDay = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' });
+  const fmtDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+  const fmtFull = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const state = { day: 0, time: '19:00', guests: 2, table: 0 };
+  const dates = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
+  const times = ['12:00', '13:00', '14:00', '15:00', '17:00', '18:00', '19:00', '19:30', '20:00', '20:30', '21:00', '22:00'];
+
+  $('days').innerHTML = dates.map((d, i) => `<button data-day="${i}"><small>${i === 0 ? 'сегодня' : i === 1 ? 'завтра' : fmtDay.format(d)}</small><b>${fmtDate.format(d).replace('.', '')}</b></button>`).join('');
+  $('times').innerHTML = times.map((t) => `<button data-time="${t}">${t}</button>`).join('');
+
+  // Псевдо-занятость: одинаковая для одной даты и времени, но разная для разных
+  const busy = (id: number) => {
+    const key = `${dates[state.day].toDateString()}${state.time}${id}`;
+    let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const evening = parseInt(state.time) >= 19 ? 2 : 4;
+    return h % evening === 0;
+  };
+
+  function render() {
+    document.querySelectorAll<HTMLElement>('[data-day]').forEach((b) => b.classList.toggle('on', Number(b.dataset.day) === state.day));
+    document.querySelectorAll<HTMLElement>('[data-time]').forEach((b) => {
+      const past = state.day === 0 && parseInt(b.dataset.time!) <= new Date().getHours();
+      (b as HTMLButtonElement).disabled = past;
+      b.classList.toggle('on', b.dataset.time === state.time);
+    });
+    $('guests').textContent = String(state.guests);
+    document.querySelectorAll<HTMLButtonElement>('.table').forEach((t) => {
+      const id = Number(t.dataset.id), seats = Number(t.dataset.seats);
+      const isBusy = busy(id);
+      const fits = seats >= state.guests && seats <= state.guests + 2;
+      t.classList.toggle('busy', isBusy);
+      t.classList.toggle('nofit', !isBusy && !fits);
+      t.disabled = isBusy || !fits;
+      if (t.disabled && state.table === id) state.table = 0;
+      t.classList.toggle('sel', state.table === id);
+    });
+    const t = document.querySelector<HTMLElement>(`.table[data-id="${state.table}"]`);
+    $('summary').innerHTML = t
+      ? `Стол <b>№${state.table}</b> ${t.dataset.zone} · ${fmtFull.format(dates[state.day])}, <b>${state.time}</b> · ${state.guests} ${state.guests === 1 ? 'гость' : state.guests < 5 ? 'гостя' : 'гостей'}`
+      : 'Выберите стол на плане ↑';
+    ($('submit') as HTMLButtonElement).disabled = !state.table;
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-day],[data-time],.table');
+    if (!el) return;
+    if (el.dataset.day) state.day = Number(el.dataset.day);
+    if (el.dataset.time) state.time = el.dataset.time;
+    if (el.classList.contains('table')) state.table = Number(el.dataset.id);
+    render();
+  });
+  $('gMinus').addEventListener('click', () => { state.guests = Math.max(1, state.guests - 1); render(); });
+  $('gPlus').addEventListener('click', () => { state.guests = Math.min(6, state.guests + 1); render(); });
+
+  // Если сегодня уже поздно — сразу завтра
+  if (new Date().getHours() >= 21) state.day = 1;
+  render();
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = (e.target as HTMLFormElement).elements as any;
+    $('tInfo').innerHTML = `
+      <div><dt>Гость</dt><dd>${f.name.value.replace(/</g, '&lt;')}</dd></div>
+      <div><dt>Когда</dt><dd>${fmtFull.format(dates[state.day])}, ${state.time}</dd></div>
+      <div><dt>Стол</dt><dd>№${state.table} · ${state.guests} чел.</dd></div>
+      <div><dt>Номер брони</dt><dd>V-${String(Math.floor(Math.random() * 90000) + 10000)}</dd></div>`;
+    $('ticketWrap').hidden = false;
+  });
+  $('tClose').addEventListener('click', () => { $('ticketWrap').hidden = true; });
+</script>
+
+<style>
+  .head { padding:56px 0 30px; }
+  h1 { font-weight:900; letter-spacing:-.06em; line-height:.85; font-size:clamp(70px,13vw,190px); margin-top:14px; }
+  h1 .serif { font-weight:500; letter-spacing:-.03em; color:var(--red); }
+
+  .booking { padding:30px 0 60px; }
+  .layout { display:grid; grid-template-columns:1fr 2fr; gap:48px; align-items:start; }
+  .step-block { margin-bottom:36px; }
+  .step-block .cap { margin-bottom:12px; }
+  .days { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .days :global(button), .times :global(button) { background:none; border:1px solid var(--rule); padding:10px 6px; cursor:pointer; transition:.15s; }
+  .days :global(button) { display:flex; flex-direction:column; align-items:center; }
+  .days :global(small) { font-family:var(--mono-f); font-size:11px; color:var(--soft); }
+  .days :global(b) { font-size:16px; }
+  .days :global(button:hover), .times :global(button:hover:not(:disabled)) { border-color:var(--ink); }
+  .days :global(button.on), .times :global(button.on) { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .days :global(button.on small) { color:#b8ab98; }
+  .times { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .times :global(button) { font-family:var(--mono-f); font-size:14px; }
+  .times :global(button:disabled) { opacity:.3; cursor:not-allowed; text-decoration:line-through; }
+  .guests { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+  .guests button { width:52px; height:52px; border:1.5px solid var(--ink); background:none; font-size:22px; cursor:pointer; }
+  .guests button:hover { background:var(--ink); color:var(--paper); }
+  .guests output { width:60px; text-align:center; font-size:34px; font-weight:900; letter-spacing:-.04em; }
+  .guests .mono { width:100%; margin-top:8px; }
+
+  .plan-col .cap { margin-bottom:12px; }
+  .plan-scroll { overflow-x:auto; }
+  .plan { position:relative; aspect-ratio:16/11; min-width:600px; border:2px solid var(--ink); background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 5% 5%,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 5% 5%, #f5f0e5; }
+  .wall-win { position:absolute; top:-1px; left:4%; right:20%; text-align:center; border-top:5px double var(--ink); padding-top:2px; color:var(--soft); font-size:11px; }
+  .oven { position:absolute; right:-2px; top:22%; height:40%; width:5%; background:var(--red); color:#fff; writing-mode:vertical-rl; display:grid; place-items:center; font-size:11px; }
+  .bar { position:absolute; left:3%; bottom:4%; width:22%; height:8%; border:1.5px solid var(--ink); display:grid; place-items:center; background:var(--paper2); font-size:11px; }
+  .door { position:absolute; bottom:-2px; left:44%; width:12%; border-bottom:4px solid var(--paper); text-align:center; font-size:11px; color:var(--soft); }
+  .table { position:absolute; transform:translate(-50%,-50%); width:8%; aspect-ratio:1; border-radius:50%; border:2px solid var(--ink); background:var(--paper); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; transition:background .2s, color .2s, transform .25s cubic-bezier(.5,1.8,.5,1); }
+  .table.s4 { border-radius:4px; width:10%; }
+  .table.s6 { border-radius:4px; width:17%; aspect-ratio:2/1; }
+  .table b { font-size:16px; }
+  .table small { font-family:var(--mono-f); font-size:10px; color:var(--soft); }
+  .table:hover:not(:disabled) { background:var(--ink); color:var(--paper); transform:translate(-50%,-50%) scale(1.08); }
+  .table:hover:not(:disabled) small { color:#b8ab98; }
+  .table.busy { background:repeating-linear-gradient(45deg, var(--paper2) 0 4px, #d3c9b6 4px 6px); border-color:#b3a792; color:#9c917e; cursor:not-allowed; }
+  .table.nofit { opacity:.35; cursor:not-allowed; }
+  .table.sel { background:var(--red); border-color:var(--red); color:#fff; transform:translate(-50%,-50%) scale(1.12); box-shadow:0 0 0 6px rgba(200,50,31,.2); }
+  .table.sel small { color:#ffd9d2; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:14px; color:var(--soft); }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .lg { width:14px; height:14px; border:1.5px solid var(--ink); display:inline-block; }
+  .lg.busy { background:repeating-linear-gradient(45deg, var(--paper2) 0 3px, #c9bea9 3px 5px); border-color:#b3a792; }
+  .lg.sel { background:var(--red); border-color:var(--red); }
+  .lg.small { opacity:.35; }
+
+  .confirm-sec { padding:0 0 110px; }
+  .confirm { display:grid; grid-template-columns:2fr 1fr 1fr; gap:18px 24px; align-items:end; border:2px solid var(--ink); padding:32px; background:#f6f1e7; box-shadow:10px 10px 0 var(--ink); }
+  .summary { grid-column:1 / -1; padding-bottom:16px; border-bottom:1px dashed var(--ink); }
+  .sum-text { font-size:clamp(20px,2.2vw,28px); letter-spacing:-.02em; margin-top:6px; }
+  .sum-text :global(b) { color:var(--red); }
+  label { display:flex; flex-direction:column; gap:6px; font-size:13px; font-family:var(--mono-f); color:var(--soft); }
+  label.wide { grid-column:1 / 3; }
+  label input { font:inherit; font-family:var(--sans); font-size:17px; color:var(--ink); background:transparent; border:0; border-bottom:1.5px solid var(--ink); padding:10px 2px; }
+  label input:focus { outline:none; border-color:var(--red); }
+
+  .ticket-wrap { position:fixed; inset:0; background:rgba(27,23,18,.55); display:grid; place-items:center; z-index:70; padding:20px; }
+  .ticket-wrap[hidden] { display:none; }
+  .ticket { background:var(--paper); width:min(440px,100%); padding:34px 30px; border-top:8px solid var(--red); animation:pop .45s cubic-bezier(.5,1.6,.5,1); }
+  @keyframes pop { from { transform:scale(.85) rotate(-3deg); opacity:0; } }
+  .ticket h2 { font-size:44px; font-weight:900; letter-spacing:-.05em; margin:6px 0 20px; }
+  .ticket :global(dl) { margin-bottom:20px; }
+  .ticket :global(dl div) { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px dashed var(--rule); }
+  .ticket :global(dt) { font-family:var(--mono-f); font-size:12px; color:var(--soft); }
+  .ticket :global(dd) { font-weight:500; text-align:right; }
+  .ticket .small { margin-bottom:20px; }
+
+  @media (max-width:960px) {
+    .layout { grid-template-columns:1fr; }
+    .confirm { grid-template-columns:1fr; box-shadow:6px 6px 0 var(--ink); padding:24px; }
+    label.wide { grid-column:auto; }
+  }
+</style>

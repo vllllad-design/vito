@@ -1,0 +1,42 @@
+---
+import { tags } from '../data/menu.js';
+const { d, n } = Astro.props;
+---
+<article class="dish rv" data-cat={d.cat} data-tags={d.tags.join(' ')}>
+  <span class="num mono">{String(n).padStart(2, '0')}</span>
+  <div class="body">
+    <h3>{d.name}</h3>
+    <p class="it serif">{d.it}</p>
+    <p class="desc soft">{d.desc}</p>
+    <div class="meta">
+      <span class="mono soft">{d.w} {d.cat === 'bevande' ? 'мл' : 'г'}</span>
+      {d.tags.map((t) => <span class={`tag ${t}`}>{tags[t]}</span>)}
+    </div>
+  </div>
+  <div class="buy">
+    <span class="price">{d.price.toLocaleString('ru-RU')} ₽</span>
+    <div class="add" data-dish={d.id} data-name={d.name} data-price={d.price}>
+      <button class="plus" data-d="1">В корзину +</button>
+      <div class="step"><button data-d="-1" aria-label="Убрать">−</button><span class="q">0</span><button data-d="1" aria-label="Добавить">+</button></div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .dish { display:grid; grid-template-columns:40px 1fr auto; gap:18px; padding:28px 0; border-top:1px solid var(--rule); }
+  .num { color:var(--red); padding-top:6px; }
+  h3 { font-size:clamp(22px,2.2vw,28px); letter-spacing:-.03em; line-height:1.1; }
+  .it { font-size:20px; color:var(--soft); margin:2px 0 8px; }
+  .desc { max-width:440px; font-size:15px; }
+  .meta { display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+  .tag { font-family:var(--mono-f); font-size:11px; text-transform:uppercase; letter-spacing:.06em; padding:3px 8px; border:1px solid currentColor; }
+  .tag.veg { color:var(--green); }
+  .tag.spicy { color:var(--red); }
+  .tag.hit { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .buy { display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:16px; }
+  .price { font-family:var(--serif-f); font-style:italic; font-size:30px; line-height:1; color:var(--red); white-space:nowrap; }
+  @media (max-width:600px) {
+    .dish { grid-template-columns:28px 1fr; }
+    .buy { grid-column:2; flex-direction:row; align-items:center; }
+  }
+</style>

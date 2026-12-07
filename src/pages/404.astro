@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+const b = import.meta.env.BASE_URL;
+---
+<Base title="404 — Vito">
+  <section style="padding:100px 0 140px">
+    <div class="wrap">
+      <p class="cap">Errore 404</p>
+      <h1 style="font-weight:900;letter-spacing:-.055em;line-height:.9;font-size:clamp(52px,9vw,130px);margin:18px 0 28px">Mamma mia<span class="red">!</span> <span class="serif" style="font-weight:500">Такой страницы нет.</span></h1>
+      <a class="btn" href={`${b}menu/`}>В меню →</a>
+    </div>
+  </section>
+</Base>

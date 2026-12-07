@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Dish from '../components/Dish.astro';
+import { categories, dishes } from '../data/menu.js';
+let n = 0;
+---
+<Base title="Меню — Vito" description="Меню траттории Vito: закуски, паста, пицца, горячее, десерты. Доставка и самовывоз.">
+  <section class="head">
+    <div class="wrap">
+      <p class="cap rv">Il menù · {dishes.length} позиций</p>
+      <h1 class="rv">Меню<span class="red">.</span></h1>
+      <p class="lead soft rv">Всё можно заказать с доставкой или забрать самим со скидкой 10%. Нажмите «в корзину» — корзина в правом верхнем углу.</p>
+    </div>
+  </section>
+
+  <div class="bar-wrap">
+    <div class="wrap fbar">
+      <nav class="cats" id="cats">
+        {categories.map((c) => <a href={`#${c.id}`} data-cat={c.id}>{c.ru}</a>)}
+      </nav>
+      <div class="filters">
+        <label class="chip"><input type="checkbox" id="fVeg" /><span>вег</span></label>
+        <label class="chip"><input type="checkbox" id="fMild" /><span>без острого</span></label>
+        <input class="search mono" id="q" type="search" placeholder="поиск: паста, сыр…" aria-label="Поиск по меню" />
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    {categories.map((c) => (
+      <section class="cat" id={c.id} data-sec={c.id}>
+        <header class="cat-head">
+          <h2>{c.ru}</h2>
+          <span class="serif">{c.it}</span>
+        </header>
+        <div class="list">
+          {dishes.filter((d) => d.cat === c.id).map((d) => <Dish d={d} n={++n} />)}
+        </div>
+        <p class="none soft mono" hidden>Ничего не нашлось в этом разделе</p>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  const veg = document.getElementById('fVeg') as HTMLInputElement;
+  const mild = document.getElementById('fMild') as HTMLInputElement;
+  const q = document.getElementById('q') as HTMLInputElement;
+  const apply = () => {
+    const s = q.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('.cat').forEach((sec) => {
+      let shown = 0;
+      sec.querySelectorAll<HTMLElement>('.dish').forEach((d) => {
+        const tags = d.dataset.tags || '';
+        const ok = (!veg.checked || tags.includes('veg')) && (!mild.checked || !tags.includes('spicy')) && (!s || d.textContent!.toLowerCase().includes(s));
+        d.hidden = !ok;
+        if (ok) shown++;
+      });
+      (sec.querySelector('.none') as HTMLElement).hidden = shown > 0;
+    });
+  };
+  [veg, mild].forEach((el) => el.addEventListener('change', apply));
+  q.addEventListener('input', apply);
+
+  // Подсветка текущего раздела
+  const links = document.querySelectorAll<HTMLAnchorElement>('#cats a');
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.dataset.cat === (e.target as HTMLElement).dataset.sec));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('.cat').forEach((s) => spy.observe(s));
+</script>
+
+<style>
+  .head { padding:56px 0 36px; }
+  h1 { font-weight:900; letter-spacing:-.06em; line-height:.85; font-size:clamp(80px,16vw,230px); margin:14px 0 24px; }
+  .lead { font-size:18px; max-width:540px; }
+  .bar-wrap { position:sticky; top:66px; z-index:20; background:var(--paper); border-block:1px solid var(--ink); }
+  .fbar { display:flex; justify-content:space-between; align-items:center; gap:20px; min-height:58px; }
+  .cats { display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; }
+  .cats a { padding:8px 14px; font-weight:500; white-space:nowrap; transition:background .2s, color .2s; }
+  .cats a:hover { background:var(--paper2); }
+  .cats a.on { background:var(--ink); color:var(--paper); }
+  .filters { display:flex; gap:8px; align-items:center; }
+  .chip input { position:absolute; opacity:0; pointer-events:none; }
+  .chip span { display:block; padding:7px 12px; border:1px solid var(--ink); font-family:var(--mono-f); font-size:12px; cursor:pointer; white-space:nowrap; }
+  .chip input:checked + span { background:var(--green); border-color:var(--green); color:#fff; }
+  .chip input:focus-visible + span { outline:2px solid var(--red); outline-offset:2px; }
+  .search { background:transparent; border:0; border-bottom:1.5px solid var(--ink); padding:7px 4px; width:190px; color:var(--ink); }
+  .search:focus { outline:none; border-color:var(--red); }
+
+  .cat { padding:72px 0 20px; scroll-margin-top:130px; }
+  .cat-head { display:flex; align-items:baseline; gap:20px; margin-bottom:12px; }
+  .cat-head h2 { font-size:clamp(40px,5vw,72px); font-weight:900; letter-spacing:-.05em; line-height:1; }
+  .cat-head .serif { font-size:clamp(26px,3vw,40px); color:var(--red); }
+  .list { display:grid; grid-template-columns:1fr 1fr; gap:0 48px; }
+  .none { padding:20px 0; border-top:1px solid var(--rule); }
+  @media (max-width:960px) {
+    .bar-wrap { top:66px; }
+    .fbar { flex-direction:column; align-items:stretch; padding:8px 0; gap:8px; }
+    .filters { flex-wrap:wrap; }
+    .search { flex:1; }
+    .list { grid-template-columns:1fr; }
+  }
+</style>

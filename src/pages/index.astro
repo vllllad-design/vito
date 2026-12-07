@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Dish from '../components/Dish.astro';
+import { dishes } from '../data/menu.js';
+const b = import.meta.env.BASE_URL;
+const hits = dishes.filter((d) => d.tags.includes('hit'));
+const facts = [
+  ['48 ч', 'зреет тесто для пиццы'],
+  ['450°', 'в дровяной печи'],
+  ['14', 'столов в зале'],
+  ['0', 'сливок в карбонаре'],
+];
+const ticker = ['Pasta fresca ogni giorno', 'Свежая паста каждый день', 'Forno a legna', 'Дровяная печь', 'Tiramisù della nonna', 'Тирамису по рецепту бабушки'];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap grid">
+      <div class="left">
+        <p class="cap rv">Траттория · с 2019 · центр города</p>
+        <h1 class="rv">Паста, как&nbsp;у <span class="serif">нонны</span>, и пицца из&nbsp;печи<span class="red">.</span></h1>
+        <p class="lead rv">Vito — маленькая итальянская траттория на четырнадцать столов. Тесто, соусы и десерты делаем сами, каждый день.</p>
+        <div class="acts rv">
+          <a class="btn" href={`${b}booking/`}>Забронировать стол →</a>
+          <a class="btn ghost" href={`${b}menu/`}>Меню и доставка</a>
+        </div>
+      </div>
+      <div class="pic rv">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1100&q=80" alt="Зал траттории Vito" />
+        <span class="label mono">сегодня от шефа ↓<br /><b>Оссобуко с шафрановым ризотто</b></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="track">{[...ticker, ...ticker].map((t, i) => <span class={i % 2 ? 'serif' : ''}>{t} <i>✦</i></span>)}</div></div>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="sec-top">
+        <p class="cap">О нас</p>
+        <h2 class="rv">Готовим <span class="serif">медленно.</span> Едим долго.</h2>
+      </div>
+      <div class="about">
+        <p class="story rv">Вито вырос в Болонье и с детства помогал бабушке раскатывать тесто. В траттории всё так же: паста — только свежая, соус томится три часа, а на десерт — тирамису по рецепту, которому больше пятидесяти лет.</p>
+        <dl class="facts">
+          {facts.map(([n, t]) => <div class="rv"><dt>{n}</dt><dd class="soft">{t}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-top">
+        <p class="cap">Хиты</p>
+        <h2 class="rv">Что заказывают <span class="serif">чаще всего</span></h2>
+      </div>
+      <div class="dishes">{hits.map((d, i) => <Dish d={d} n={i + 1} />)}</div>
+      <p class="more rv"><a class="lnk" href={`${b}menu/`}>Всё меню — {dishes.length} позиций →</a></p>
+    </div>
+  </section>
+
+  <section class="sec book">
+    <div class="wrap book-grid">
+      <div>
+        <p class="cap">Бронь</p>
+        <h2 class="rv">Выберите <span class="serif">свой</span> столик</h2>
+        <p class="soft rv">Не «любой свободный», а конкретный: у окна, у печи или большой стол для компании. Бронь — прямо по плану зала.</p>
+        <a class="btn rv" href={`${b}booking/`}>Открыть план зала →</a>
+      </div>
+      <a class="mini rv" href={`${b}booking/`} aria-label="План зала">
+        <span class="win mono">окна</span>
+        {[[12,18,2],[34,18,2],[56,18,4],[78,18,4],[16,58,4],[44,58,6],[76,62,2]].map(([x,y,s], i) => (
+          <i class={`t s${s} ${[1,4].includes(i) ? 'busy' : ''}`} style={`left:${x}%;top:${y}%`}>{i + 1}</i>
+        ))}
+        <span class="oven mono">печь</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-top">
+        <p class="cap">Доставка</p>
+        <h2 class="rv">Vito <span class="serif">к вам домой</span></h2>
+      </div>
+      <ol class="deliv">
+        <li class="rv"><b>45 мин</b><span class="soft">в среднем по центру. Пиццу везём в термосумке — она не успевает остыть.</span></li>
+        <li class="rv"><b>от 2 500 ₽</b><span class="soft">доставка бесплатно. До этой суммы — 290 ₽.</span></li>
+        <li class="rv"><b>−10%</b><span class="soft">на самовывоз. Заберите заказ сами и выпейте эспрессо, пока ждёте.</span></li>
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding:56px 0 80px; }
+  .grid { display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:end; }
+  h1 { font-weight:900; letter-spacing:-.055em; line-height:.9; font-size:clamp(52px,7.6vw,112px); margin:18px 0 28px; }
+  h1 .serif { font-weight:500; letter-spacing:-.03em; color:var(--red); }
+  .lead { font-size:19px; max-width:520px; margin-bottom:34px; }
+  .acts { display:flex; gap:12px; flex-wrap:wrap; }
+  .pic { position:relative; }
+  .pic img { aspect-ratio:4/5; object-fit:cover; width:100%; filter:saturate(.9) contrast(1.05); }
+  .label { position:absolute; left:-28px; bottom:32px; background:var(--paper); border:1px solid var(--ink); padding:14px 16px; line-height:1.5; max-width:260px; transform:rotate(-2deg); box-shadow:6px 6px 0 var(--red); }
+  .label b { font-family:var(--sans); font-size:16px; letter-spacing:-.02em; }
+
+  .ticker { overflow:hidden; border-block:1px solid var(--ink); padding:16px 0; background:var(--red); color:var(--paper); }
+  .track { display:flex; gap:36px; width:max-content; animation:run 32s linear infinite; }
+  .track span { font-size:22px; font-weight:700; white-space:nowrap; letter-spacing:-.02em; }
+  .track span.serif { font-weight:500; font-size:26px; }
+  .track i { font-style:normal; margin-left:36px; }
+  @keyframes run { to { transform:translateX(-50%); } }
+
+  .about { display:grid; grid-template-columns:1fr 3fr; gap:32px; }
+  .story { grid-column:2; font-size:clamp(22px,2.4vw,32px); letter-spacing:-.025em; line-height:1.3; max-width:860px; }
+  .facts { grid-column:2; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-top:56px; }
+  .facts > div { border-top:1px solid var(--ink); padding-top:14px; }
+  .facts dt { font-weight:900; font-size:clamp(34px,4vw,56px); letter-spacing:-.05em; line-height:1; color:var(--red); }
+  .facts dd { margin-top:6px; font-size:15px; }
+
+  .dishes { display:grid; grid-template-columns:1fr 1fr; gap:0 48px; }
+  .more { margin-top:34px; font-size:18px; }
+
+  .book { background:var(--ink); color:var(--paper); }
+  .book .cap, .book .soft { color:#b8ab98; }
+  .book-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .book h2 { font-size:clamp(40px,5.5vw,80px); font-weight:900; letter-spacing:-.045em; line-height:.92; margin:14px 0 20px; }
+  .book h2 .serif { color:var(--red); font-weight:500; }
+  .book p.soft { font-size:18px; max-width:440px; margin-bottom:30px; }
+  .book .btn { background:var(--paper); color:var(--ink); }
+  .book .btn:hover { color:var(--paper); }
+  .mini { position:relative; aspect-ratio:4/3; border:1.5px solid var(--paper); display:block; background:repeating-linear-gradient(90deg, transparent 0 39px, rgba(239,233,220,.06) 39px 40px); transition:border-color .3s; }
+  .mini:hover { border-color:var(--red); }
+  .mini .t { position:absolute; display:grid; place-items:center; font-style:normal; font-family:var(--mono-f); font-size:12px; border:1.5px solid var(--paper); border-radius:50%; width:13%; aspect-ratio:1; transition:background .2s; }
+  .mini .t.s4 { border-radius:0; width:15%; }
+  .mini .t.s6 { border-radius:0; width:24%; aspect-ratio:2/1; }
+  .mini .t.busy { opacity:.3; }
+  .mini:hover .t:not(.busy) { background:var(--red); border-color:var(--red); }
+  .win { position:absolute; top:4px; left:50%; transform:translateX(-50%); color:#b8ab98; }
+  .oven { position:absolute; right:8px; bottom:6px; color:var(--red); }
+
+  .deliv { list-style:none; display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+  .deliv li { border-top:1px solid var(--ink); padding-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .deliv b { font-size:clamp(32px,4vw,52px); letter-spacing:-.045em; line-height:1; }
+
+  @media (max-width:960px) {
+    .grid, .book-grid { grid-template-columns:1fr; }
+    .label { left:12px; }
+    .about { grid-template-columns:1fr; }
+    .story, .facts { grid-column:auto; }
+    .facts { grid-template-columns:1fr 1fr; }
+    .dishes { grid-template-columns:1fr; }
+    .deliv { grid-template-columns:1fr; }
+  }
+</style>
