@@ -189,7 +189,8 @@ const b = import.meta.env.BASE_URL;
   .fields[hidden] { display:none; }
   .fields label { display:flex; flex-direction:column; gap:6px; font-family:var(--mono-f); font-size:13px; color:var(--soft); }
   .fields label.wide { grid-column:1 / -1; }
-  .fields input { font:inherit; font-family:var(--sans); font-size:17px; color:var(--ink); background:transparent; border:0; border-bottom:1.5px solid var(--ink); padding:10px 2px; }
+  .fields label { min-width:0; }
+  .fields input { width:100%; min-width:0; font:inherit; font-family:var(--sans); font-size:17px; color:var(--ink); background:transparent; border:0; border-bottom:1.5px solid var(--ink); padding:10px 2px; }
   .fields input:focus { outline:none; border-color:var(--red); }
 
   .side { position:sticky; top:90px; }
