@@ -110,7 +110,14 @@ const tables = [
     return h % evening === 0;
   };
 
+  const isPast = (t: string) => state.day === 0 && parseInt(t) <= new Date().getHours();
+
   function render() {
+    // Если выбранное время уже прошло — берём ближайшее свободное (или завтра)
+    if (isPast(state.time)) {
+      const next = times.find((t) => !isPast(t));
+      if (next) state.time = next; else { state.day = 1; }
+    }
     document.querySelectorAll<HTMLElement>('[data-day]').forEach((b) => b.classList.toggle('on', Number(b.dataset.day) === state.day));
     document.querySelectorAll<HTMLElement>('[data-time]').forEach((b) => {
       const past = state.day === 0 && parseInt(b.dataset.time!) <= new Date().getHours();
